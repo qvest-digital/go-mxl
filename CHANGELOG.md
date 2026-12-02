@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0-rc.19](https://github.com/qvest-digital/go-mxl/compare/v1.1.0-rc.18...v1.1.0-rc.19) (2026-12-02)
+
+
+### Bug Fixes
+
+* **docker:** ship libzstd1 deb13u1 ([9567f99](https://github.com/qvest-digital/go-mxl/commit/9567f9919244d9b82f6f18be4e80764496450444))
+* **docker:** ship libzstd1 deb13u1 in the runtime image ([#130](https://github.com/qvest-digital/go-mxl/issues/130)) ([9567f99](https://github.com/qvest-digital/go-mxl/commit/9567f9919244d9b82f6f18be4e80764496450444))
+
 ## [1.1.0-rc.18](https://github.com/qvest-digital/go-mxl/compare/v1.1.0-rc.17...v1.1.0-rc.18) (2026-11-19)
 
 
