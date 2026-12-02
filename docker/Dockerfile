@@ -280,17 +280,21 @@ RUN apt-get update \
       libnl-3-200 libnl-route-3-200 libudev1 \
  && rm -rf /var/lib/apt/lists/*
 
-# zlib1g in the Debian 13.7 base image lacks the fixes for
-# CVE-2026-76844 and CVE-2026-85091, published as deb13u1. Installing
-# it takes the newest version the archive has; the check fails the
-# build below the fixed one. Remove this block once
-# debian:${DEBIAN_TAG}-slim itself ships zlib1g at or above ZLIB_MIN.
+# The Debian 13.7 base image ships zlib1g without the fixes for
+# CVE-2026-76844 and CVE-2026-85091, and libzstd1 without the fix for
+# CVE-2026-124851, each published since as deb13u1. Installing a
+# package takes the newest version the archive has; the checks fail
+# the build below the fixed one. Drop a package from this block once
+# debian:${DEBIAN_TAG}-slim itself ships it at or above its minimum.
 ARG ZLIB_MIN=1:1.3.dfsg+really1.3.1-1+deb13u1
+ARG ZSTD_MIN=1.5.7+dfsg-1+deb13u1
 RUN apt-get update \
- && apt-get install -y --no-install-recommends zlib1g \
- && v=$(dpkg-query -W -f='${Version}' zlib1g) \
- && { dpkg --compare-versions "$v" ge "${ZLIB_MIN}" \
-      || { echo "zlib1g $v is below ${ZLIB_MIN}" >&2; exit 1; }; } \
+ && apt-get install -y --no-install-recommends zlib1g libzstd1 \
+ && check() { v=$(dpkg-query -W -f='${Version}' "$1") \
+      && { dpkg --compare-versions "$v" ge "$2" \
+           || { echo "$1 $v is below $2" >&2; exit 1; }; }; } \
+ && check zlib1g "${ZLIB_MIN}" \
+ && check libzstd1 "${ZSTD_MIN}" \
  && rm -rf /var/lib/apt/lists/*
 
 # Pull in the rdma-core + libfabric userspace stack from the dedicated
