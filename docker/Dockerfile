@@ -280,21 +280,33 @@ RUN apt-get update \
       libnl-3-200 libnl-route-3-200 libudev1 \
  && rm -rf /var/lib/apt/lists/*
 
-# The Debian 13.7 base image ships zlib1g without the fixes for
-# CVE-2026-76844 and CVE-2026-85091, and libzstd1 without the fix for
-# CVE-2026-124851, each published since as deb13u1. Installing a
-# package takes the newest version the archive has; the checks fail
-# the build below the fixed one. Drop a package from this block once
-# debian:${DEBIAN_TAG}-slim itself ships it at or above its minimum.
-ARG ZLIB_MIN=1:1.3.dfsg+really1.3.1-1+deb13u1
+# debian:${DEBIAN_TAG}-slim ships libzstd1 without the fix for
+# CVE-2026-124851, OpenSSL without the fixes for CVE-2026-107494 and
+# CVE-2026-124709, glibc without the fix for CVE-2026-136270, and
+# shadow (passwd, login.defs) without the fix for CVE-2026-135901, each
+# published since through trixie-security. Installing a package takes
+# the newest version the archive has; the checks fail the build below
+# the fixed one. Drop a package from this block once the base image
+# itself ships it at or above its minimum.
 ARG ZSTD_MIN=1.5.7+dfsg-1+deb13u1
+ARG OPENSSL_MIN=3.5.10-1~deb13u1
+ARG LIBC_MIN=2.41-12+deb13u6
+ARG SHADOW_MIN=1:4.17.4-2+deb13u1
 RUN apt-get update \
- && apt-get install -y --no-install-recommends zlib1g libzstd1 \
+ && apt-get install -y --no-install-recommends libzstd1 \
+      openssl libssl3t64 openssl-provider-legacy libc6 libc-bin \
+      passwd login.defs \
  && check() { v=$(dpkg-query -W -f='${Version}' "$1") \
       && { dpkg --compare-versions "$v" ge "$2" \
            || { echo "$1 $v is below $2" >&2; exit 1; }; }; } \
- && check zlib1g "${ZLIB_MIN}" \
  && check libzstd1 "${ZSTD_MIN}" \
+ && check openssl "${OPENSSL_MIN}" \
+ && check libssl3t64 "${OPENSSL_MIN}" \
+ && check openssl-provider-legacy "${OPENSSL_MIN}" \
+ && check libc6 "${LIBC_MIN}" \
+ && check libc-bin "${LIBC_MIN}" \
+ && check passwd "${SHADOW_MIN}" \
+ && check login.defs "${SHADOW_MIN}" \
  && rm -rf /var/lib/apt/lists/*
 
 # Pull in the rdma-core + libfabric userspace stack from the dedicated
