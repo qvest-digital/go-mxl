@@ -48,7 +48,7 @@ jobs:
             if [ "$GITHUB_REF_TYPE" = "tag" ]; then
               # A vX.Y.Z tag push. release-please cuts these when its
               # release PR merges; because release-please.yml runs the
-              # action under RELEASE_PLEASE_TOKEN (a PAT), the tag push
+              # action under a DMF Access app token, the tag push
               # starts this run. Hand-pushed tags land here too. Either
               # way the version is the tag itself.
               version=${GITHUB_REF_NAME#v}
