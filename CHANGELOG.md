@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.0-rc.20](https://github.com/qvest-digital/go-mxl/compare/v1.1.0-rc.19...v1.1.0-rc.20) (2026-12-09)
+
+
+### Bug Fixes
+
+* **docker:** ship glibc deb13u6 in the runtime ([d2d61bb](https://github.com/qvest-digital/go-mxl/commit/d2d61bb438002aa40c59c6f0dc7779aaa8459634))
+* **docker:** ship OpenSSL 3.5.10 in the runtime ([d2d61bb](https://github.com/qvest-digital/go-mxl/commit/d2d61bb438002aa40c59c6f0dc7779aaa8459634))
+* **docker:** ship shadow deb13u1 in the runtime ([d2d61bb](https://github.com/qvest-digital/go-mxl/commit/d2d61bb438002aa40c59c6f0dc7779aaa8459634))
+
+
+### Continuous Integration
+
+* release with the DMF Access app token ([#132](https://github.com/qvest-digital/go-mxl/issues/132)) ([f54914b](https://github.com/qvest-digital/go-mxl/commit/f54914b7a096bb31d3a6db43f5209a44c412f47a))
+
 ## [1.1.0-rc.19](https://github.com/qvest-digital/go-mxl/compare/v1.1.0-rc.18...v1.1.0-rc.19) (2026-12-02)
 
 
