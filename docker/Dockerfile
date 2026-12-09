@@ -281,16 +281,18 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # debian:${DEBIAN_TAG}-slim ships libzstd1 without the fix for
-# CVE-2026-124851 and OpenSSL without the fixes for CVE-2026-107494
-# and CVE-2026-124709, each published since through trixie-security.
-# Installing a package takes the newest version the archive has; the
-# checks fail the build below the fixed one. Drop a package from this
-# block once the base image itself ships it at or above its minimum.
+# CVE-2026-124851, OpenSSL without the fixes for CVE-2026-107494 and
+# CVE-2026-124709, and glibc without the fix for CVE-2026-136270, each
+# published since through trixie-security. Installing a package takes
+# the newest version the archive has; the checks fail the build below
+# the fixed one. Drop a package from this block once the base image
+# itself ships it at or above its minimum.
 ARG ZSTD_MIN=1.5.7+dfsg-1+deb13u1
 ARG OPENSSL_MIN=3.5.10-1~deb13u1
+ARG LIBC_MIN=2.41-12+deb13u6
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libzstd1 \
-      openssl libssl3t64 openssl-provider-legacy \
+      openssl libssl3t64 openssl-provider-legacy libc6 libc-bin \
  && check() { v=$(dpkg-query -W -f='${Version}' "$1") \
       && { dpkg --compare-versions "$v" ge "$2" \
            || { echo "$1 $v is below $2" >&2; exit 1; }; }; } \
@@ -298,6 +300,8 @@ RUN apt-get update \
  && check openssl "${OPENSSL_MIN}" \
  && check libssl3t64 "${OPENSSL_MIN}" \
  && check openssl-provider-legacy "${OPENSSL_MIN}" \
+ && check libc6 "${LIBC_MIN}" \
+ && check libc-bin "${LIBC_MIN}" \
  && rm -rf /var/lib/apt/lists/*
 
 # Pull in the rdma-core + libfabric userspace stack from the dedicated
