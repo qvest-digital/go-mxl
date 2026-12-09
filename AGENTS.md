@@ -248,6 +248,9 @@ the work that produced it. The same rules apply to PR descriptions.
 - Nothing fails when this is forgotten: the SBOM is silently
   incomplete. Check the fragments under `/opt/*/share/sbom/` of a
   locally built image after changing a stage.
+- The same `RUN` copies the component's license texts to
+  `/usr/share/licenses/<component>/`, which the runtime image ships.
+  Each component in the SBOM fragments has a directory there.
 - Every archive the Dockerfile downloads is checked against a SHA-256
   ARG and every clone is checked out at a fixed commit, so a build
   fetches what was reviewed.
