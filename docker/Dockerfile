@@ -19,7 +19,9 @@
 # record it with docker/sbom.sh in the same RUN: no package manager
 # tracks it, so the image SBOM lists it only through these CycloneDX
 # fragments under /opt/<prefix>/share/sbom/, which every image built
-# FROM builder or runtime inherits. See docs/docker.md.
+# FROM builder or runtime inherits. The same RUN copies the
+# component's license texts to /usr/share/licenses/<component>/. See
+# docs/docker.md.
 #
 # The libmxl revision is taken from .github/libmxl.version (a GitHub
 # tree URL); pass --build-arg LIBMXL_VERSION=<url> to override.
@@ -97,6 +99,9 @@ RUN set -eu; \
     tar -xzf /tmp/rdma-core.tar.gz -C /tmp; \
     rm /tmp/rdma-core.tar.gz; \
     cd /tmp/rdma-core-${v}; \
+    mkdir -p /usr/share/licenses/rdma-core; \
+    cp --parents COPYING.md COPYING.BSD_* ccan/LICENSE.* \
+      providers/*/COPYING /usr/share/licenses/rdma-core/; \
     cmake -B build -G Ninja \
         -DCMAKE_INSTALL_PREFIX=/opt/libfabric \
         -DCMAKE_INSTALL_SYSCONFDIR=/opt/libfabric/etc \
@@ -128,6 +133,8 @@ RUN set -eu; \
     tar -xzf /tmp/libfabric.tar.gz -C /tmp; \
     rm /tmp/libfabric.tar.gz; \
     cd /tmp/libfabric-${v}; \
+    mkdir -p /usr/share/licenses/libfabric; \
+    cp COPYING /usr/share/licenses/libfabric/; \
     for p in /tmp/libfabric-patches/*.patch; do \
       patch -p1 --forward --fuzz=0 --no-backup-if-mismatch < "$p"; \
     done; \
@@ -208,6 +215,7 @@ ENV VCPKG_ROOT=/root/vcpkg \
 # into the dynamic linker search path so libfabric.so.1 resolves
 # without LD_LIBRARY_PATH at link time.
 COPY --from=libfabric-stack /opt/libfabric/ /opt/libfabric/
+COPY --from=libfabric-stack /usr/share/licenses/ /usr/share/licenses/
 RUN echo /opt/libfabric/lib > /etc/ld.so.conf.d/libfabric.conf \
  && ldconfig
 
@@ -257,6 +265,17 @@ RUN set -eu; \
     sh /tmp/sbom.sh git /opt/libmxl/share/sbom/libmxl.cdx.json vcpkg "$VCPKG_ROOT"; \
     sh /tmp/sbom.sh vcpkg /opt/libmxl/share/sbom/libmxl.cdx.json \
       build/Linux-Clang-Release/vcpkg_installed; \
+    # The license texts cover the same components as the SBOM: every
+    # port but the build-time vcpkg-* helpers.
+    mkdir -p /usr/share/licenses/libmxl /usr/share/licenses/vcpkg; \
+    cp -r LICENSE.txt LICENSES /usr/share/licenses/libmxl/; \
+    cp "$VCPKG_ROOT/LICENSE.txt" /usr/share/licenses/vcpkg/; \
+    for f in build/Linux-Clang-Release/vcpkg_installed/*-linux/share/*/copyright; do \
+      port=$(basename "$(dirname "$f")"); \
+      case $port in vcpkg-*) continue ;; esac; \
+      mkdir -p "/usr/share/licenses/$port"; \
+      cp "$f" "/usr/share/licenses/$port/"; \
+    done; \
     rm -rf /tmp/mxl /tmp/libmxl.version /tmp/sbom.sh
 
 # `go build` runs `git status` for -buildvcs stamping. When the image
@@ -319,6 +338,9 @@ RUN echo /opt/libfabric/lib > /etc/ld.so.conf.d/libfabric.conf \
 
 COPY --from=builder /opt/libmxl/lib/ /opt/libmxl/lib/
 COPY --from=builder /opt/libmxl/share/sbom/ /opt/libmxl/share/sbom/
+# The libfabric-stack texts arrive through builder, which carries them
+# too.
+COPY --from=builder /usr/share/licenses/ /usr/share/licenses/
 # Drop install-time artefacts (pkg-config, cmake exports) and libmxl's
 # bundled gstreamer plugin — the latter pulls a full gstreamer runtime
 # that this image deliberately omits.

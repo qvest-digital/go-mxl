@@ -79,6 +79,14 @@ trivy image --format cyclonedx --output sbom.cdx.json "$IMAGE"
 } | jq -s '.[0].components += [.[1:][].components[]] | .[0]' > merged.cdx.json
 ```
 
+## License texts
+
+The same build steps copy the license texts of each component the SBOM
+fragments list to `/usr/share/licenses/<component>/` in both images:
+libmxl, rdma-core, libfabric, vcpkg and each vcpkg port. rdma-core and
+libfabric are dual licensed under BSD-2-Clause or GPL-2.0; the images
+ship the BSD texts.
+
 ## Building locally
 
 ```sh
