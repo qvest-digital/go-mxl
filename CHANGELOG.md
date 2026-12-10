@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0-rc.21](https://github.com/qvest-digital/go-mxl/compare/v1.1.0-rc.20...v1.1.0-rc.21) (2026-12-09)
+
+
+### Bug Fixes
+
+* **docker:** ship licenses of built components ([#135](https://github.com/qvest-digital/go-mxl/issues/135)) ([c82cae0](https://github.com/qvest-digital/go-mxl/commit/c82cae0dab655230cfbb19cf155d9f9247838f87))
+
+
+### Dependencies
+
+* **actions:** update github actions ([#129](https://github.com/qvest-digital/go-mxl/issues/129)) ([645481a](https://github.com/qvest-digital/go-mxl/commit/645481aa4729ad6b1982a487b40d6acce9bd6b66))
+
 ## [1.1.0-rc.20](https://github.com/qvest-digital/go-mxl/compare/v1.1.0-rc.19...v1.1.0-rc.20) (2026-12-09)
 
 
