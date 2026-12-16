@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0-rc.22](https://github.com/qvest-digital/go-mxl/compare/v1.1.0-rc.21...v1.1.0-rc.22) (2026-12-16)
+
+
+### Bug Fixes
+
+* **docker:** ship Go 1.26.12 and shadow 4.17.5 ([#137](https://github.com/qvest-digital/go-mxl/issues/137)) ([7f47d20](https://github.com/qvest-digital/go-mxl/commit/7f47d20ef857b151ee02e8ad767a86d1c5b20f8e))
+
 ## [1.1.0-rc.21](https://github.com/qvest-digital/go-mxl/compare/v1.1.0-rc.20...v1.1.0-rc.21) (2026-12-09)
 
 
