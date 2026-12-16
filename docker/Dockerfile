@@ -52,6 +52,10 @@ ARG LIBFABRIC_SHA256=16b3652f5f3ac59264443c768e79be5170efed82579d59db31be9a30649
 # bootstrap-vcpkg.sh downloads and checks.
 ARG VCPKG_COMMIT=fe8e78fac7df2793f9848ed0d27aa59d9c035998
 
+# Minimum shadow (passwd, login.defs) of the builder and runtime stages,
+# which both install the newest trixie-security release and check it.
+ARG SHADOW_MIN=1:4.17.5-0+deb13u1
+
 
 # Stage 1: build the full rdma-core + libfabric userspace stack from
 # upstream releases, installed under /opt/libfabric. Cached
@@ -163,6 +167,7 @@ ARG GO_VERSION
 ARG GO_SHA256_AMD64
 ARG GO_SHA256_ARM64
 ARG VCPKG_COMMIT
+ARG SHADOW_MIN
 # buildx auto-populates TARGETARCH (amd64, arm64, …) when a value is
 # not supplied. An explicit default would shadow that, so leave it
 # blank.
@@ -175,12 +180,21 @@ ARG TARGETARCH
 # libfabric, which links against librdmacm/libibverbs, which link
 # against libnl). clang-tools-19 carries clang-scan-deps, which CMake
 # runs to scan libmxl's C++20 sources for module dependencies.
+# passwd and login.defs are installed to take the trixie-security shadow
+# that the base image lacks; the check fails the build below
+# SHADOW_MIN.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       build-essential cmake ninja-build clang-19 clang-tools-19 lld-19 \
       pkg-config bison flex curl zip unzip tar git ca-certificates jq \
       libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
       libnl-3-200 libnl-route-3-200 libudev1 \
+      passwd login.defs \
+ && for p in passwd login.defs; do \
+      v=$(dpkg-query -W -f='${Version}' "$p") \
+      && { dpkg --compare-versions "$v" ge "${SHADOW_MIN}" \
+           || { echo "$p $v is below ${SHADOW_MIN}" >&2; exit 1; }; }; \
+    done \
  && rm -rf /var/lib/apt/lists/* \
  && ln -sf /usr/bin/clang-19    /usr/local/bin/clang \
  && ln -sf /usr/bin/clang++-19  /usr/local/bin/clang++ \
@@ -310,7 +324,7 @@ RUN apt-get update \
 ARG ZSTD_MIN=1.5.7+dfsg-1+deb13u1
 ARG OPENSSL_MIN=3.5.10-1~deb13u1
 ARG LIBC_MIN=2.41-12+deb13u6
-ARG SHADOW_MIN=1:4.17.5-0+deb13u1
+ARG SHADOW_MIN
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libzstd1 \
       openssl libssl3t64 openssl-provider-legacy libc6 libc-bin \
