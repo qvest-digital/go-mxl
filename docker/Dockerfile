@@ -36,9 +36,9 @@
 # Each tarball below is checked against its SHA-256, so a moved tag or
 # a swapped file fails the build. A version bump updates its
 # checksum in the same change.
-ARG GO_VERSION=1.26.11
-ARG GO_SHA256_AMD64=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
-ARG GO_SHA256_ARM64=6c2f29b458b5add0835f18b776f69c8881a6d88428f1484a6da55755e620757e
+ARG GO_VERSION=1.26.12
+ARG GO_SHA256_AMD64=625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f
+ARG GO_SHA256_ARM64=f9d17b1a3568a74cf5ff519f43de64dd6b90460fb0fc875324b3df8aba991428
 ARG DEBIAN_TAG=13
 
 # renovate: datasource=github-releases depName=linux-rdma/rdma-core
@@ -51,6 +51,10 @@ ARG LIBFABRIC_SHA256=16b3652f5f3ac59264443c768e79be5170efed82579d59db31be9a30649
 # vcpkg at a fixed commit, which also fixes the vcpkg tool that
 # bootstrap-vcpkg.sh downloads and checks.
 ARG VCPKG_COMMIT=fe8e78fac7df2793f9848ed0d27aa59d9c035998
+
+# Minimum shadow (passwd, login.defs) of the builder and runtime stages,
+# which both install the newest trixie-security release and check it.
+ARG SHADOW_MIN=1:4.17.5-0+deb13u1
 
 
 # Stage 1: build the full rdma-core + libfabric userspace stack from
@@ -163,6 +167,7 @@ ARG GO_VERSION
 ARG GO_SHA256_AMD64
 ARG GO_SHA256_ARM64
 ARG VCPKG_COMMIT
+ARG SHADOW_MIN
 # buildx auto-populates TARGETARCH (amd64, arm64, …) when a value is
 # not supplied. An explicit default would shadow that, so leave it
 # blank.
@@ -175,12 +180,21 @@ ARG TARGETARCH
 # libfabric, which links against librdmacm/libibverbs, which link
 # against libnl). clang-tools-19 carries clang-scan-deps, which CMake
 # runs to scan libmxl's C++20 sources for module dependencies.
+# passwd and login.defs are installed to take the trixie-security shadow
+# that the base image lacks; the check fails the build below
+# SHADOW_MIN.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       build-essential cmake ninja-build clang-19 clang-tools-19 lld-19 \
       pkg-config bison flex curl zip unzip tar git ca-certificates jq \
       libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
       libnl-3-200 libnl-route-3-200 libudev1 \
+      passwd login.defs \
+ && for p in passwd login.defs; do \
+      v=$(dpkg-query -W -f='${Version}' "$p") \
+      && { dpkg --compare-versions "$v" ge "${SHADOW_MIN}" \
+           || { echo "$p $v is below ${SHADOW_MIN}" >&2; exit 1; }; }; \
+    done \
  && rm -rf /var/lib/apt/lists/* \
  && ln -sf /usr/bin/clang-19    /usr/local/bin/clang \
  && ln -sf /usr/bin/clang++-19  /usr/local/bin/clang++ \
@@ -302,15 +316,15 @@ RUN apt-get update \
 # debian:${DEBIAN_TAG}-slim ships libzstd1 without the fix for
 # CVE-2026-124851, OpenSSL without the fixes for CVE-2026-107494 and
 # CVE-2026-124709, glibc without the fix for CVE-2026-136270, and
-# shadow (passwd, login.defs) without the fix for CVE-2026-135901, each
-# published since through trixie-security. Installing a package takes
-# the newest version the archive has; the checks fail the build below
-# the fixed one. Drop a package from this block once the base image
-# itself ships it at or above its minimum.
+# shadow (passwd, login.defs) without the fixes for CVE-2026-135901 and
+# CVE-2026-150246, each published since through trixie-security.
+# Installing a package takes the newest version the archive has; the
+# checks fail the build below the fixed one. Drop a package from this
+# block once the base image itself ships it at or above its minimum.
 ARG ZSTD_MIN=1.5.7+dfsg-1+deb13u1
 ARG OPENSSL_MIN=3.5.10-1~deb13u1
 ARG LIBC_MIN=2.41-12+deb13u6
-ARG SHADOW_MIN=1:4.17.4-2+deb13u1
+ARG SHADOW_MIN
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libzstd1 \
       openssl libssl3t64 openssl-provider-legacy libc6 libc-bin \
