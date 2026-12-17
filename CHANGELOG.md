@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0-rc.23](https://github.com/qvest-digital/go-mxl/compare/v1.1.0-rc.22...v1.1.0-rc.23) (2026-12-17)
+
+
+### Bug Fixes
+
+* **docker:** ship the Base64.hpp MIT notice ([#139](https://github.com/qvest-digital/go-mxl/issues/139)) ([aa9f1a4](https://github.com/qvest-digital/go-mxl/commit/aa9f1a49eb75de4e747f83ce0e5ec4ca54acacc5))
+
 ## [1.1.0-rc.22](https://github.com/qvest-digital/go-mxl/compare/v1.1.0-rc.21...v1.1.0-rc.22) (2026-12-16)
 
 
