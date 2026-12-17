@@ -283,6 +283,20 @@ RUN set -eu; \
     # port but the build-time vcpkg-* helpers.
     mkdir -p /usr/share/licenses/libmxl /usr/share/licenses/vcpkg; \
     cp -r LICENSE.txt LICENSES /usr/share/licenses/libmxl/; \
+    # libmxl-fabrics compiles in Base64.hpp, which carries its MIT notice
+    # and copyright line only in the file header. LICENSES/MIT.txt is the
+    # bare template, so the header text is shipped as a notice of its own.
+    b64=lib/fabrics/ofi/src/internal/Base64.hpp; \
+    { sed -n '1s|^// SPDX-FileCopyrightText: ||p' "$b64"; echo; \
+      sed -n '\|^//|!q; \|^// Permission is hereby|,$s|^// \{0,1\}||p' \
+        "$b64"; \
+    } > /usr/share/licenses/libmxl/Base64-MIT.txt; \
+    grep -q '^Copyright (c) 2019 Tobias Locker$' \
+      /usr/share/licenses/libmxl/Base64-MIT.txt; \
+    grep -q '^Permission is hereby granted' \
+      /usr/share/licenses/libmxl/Base64-MIT.txt; \
+    tail -n 1 /usr/share/licenses/libmxl/Base64-MIT.txt \
+      | grep -q '^SOFTWARE\.$'; \
     cp "$VCPKG_ROOT/LICENSE.txt" /usr/share/licenses/vcpkg/; \
     for f in build/Linux-Clang-Release/vcpkg_installed/*-linux/share/*/copyright; do \
       port=$(basename "$(dirname "$f")"); \
