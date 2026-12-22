@@ -36,6 +36,7 @@
 # Each tarball below is checked against its SHA-256, so a moved tag or
 # a swapped file fails the build. A version bump updates its
 # checksum in the same change.
+# renovate: datasource=golang-version depName=go
 ARG GO_VERSION=1.26.12
 ARG GO_SHA256_AMD64=625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f
 ARG GO_SHA256_ARM64=f9d17b1a3568a74cf5ff519f43de64dd6b90460fb0fc875324b3df8aba991428
