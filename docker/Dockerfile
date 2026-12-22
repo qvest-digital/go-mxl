@@ -43,7 +43,7 @@ ARG GO_SHA256_ARM64=f9d17b1a3568a74cf5ff519f43de64dd6b90460fb0fc875324b3df8aba99
 ARG DEBIAN_TAG=13
 
 # renovate: datasource=github-releases depName=linux-rdma/rdma-core
-ARG RDMA_CORE_VERSION=v64.0
+ARG RDMA_CORE_VERSION=v64.1
 ARG RDMA_CORE_SHA256=578ee82131b5aba9bbadaebaa624d2e873ec4103aac712ced74aedcae7bab0da
 # renovate: datasource=github-releases depName=ofiwg/libfabric
 ARG LIBFABRIC_VERSION=v2.6.0
