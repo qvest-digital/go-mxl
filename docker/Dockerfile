@@ -44,7 +44,7 @@ ARG DEBIAN_TAG=13
 
 # renovate: datasource=github-releases depName=linux-rdma/rdma-core
 ARG RDMA_CORE_VERSION=v64.1
-ARG RDMA_CORE_SHA256=578ee82131b5aba9bbadaebaa624d2e873ec4103aac712ced74aedcae7bab0da
+ARG RDMA_CORE_SHA256=0ae014345a579aee3e183d0c2ed02c1cdb152339744547f0c74de2d546ded0e5
 # renovate: datasource=github-releases depName=ofiwg/libfabric
 ARG LIBFABRIC_VERSION=v2.6.0
 ARG LIBFABRIC_SHA256=16b3652f5f3ac59264443c768e79be5170efed82579d59db31be9a30649a0e5a
