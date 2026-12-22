@@ -9,7 +9,8 @@
   "initial-version": "1.0.0-rc.0",
   "packages": {
     ".": {
-      "package-name": "go-mxl"
+      "package-name": "go-mxl",
+      "extra-files": ["/README.md", "/docs/docker.md"]
     }
   },
   "changelog-sections": [

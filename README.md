@@ -122,12 +122,13 @@ Whether that tag is a prerelease (`vX.Y.Z-rc.N`) or a stable release
 `prerelease: true`, so the release PR proposes the next `-rc.N`.
 Cutting the first stable release is the one-line edit
 `"prerelease": false` — the only configuration change needed to
-graduate. Downstream pins either flavour explicitly:
+graduate. Downstream pins an exact version:
 
+<!-- x-release-please-start-version -->
 ```sh
-go get github.com/qvest-digital/go-mxl@v1.0.0-rc.1
-go get github.com/qvest-digital/go-mxl@v1.0.0
+go get github.com/qvest-digital/go-mxl@v1.1.0-rc.22
 ```
+<!-- x-release-please-end -->
 
 Dependency bumps land as `deps(...)` commits (see `renovate.json`) and
 collect under a **Dependencies** section in the changelog.
