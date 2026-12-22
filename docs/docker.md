@@ -25,18 +25,20 @@ automatically (Apple Silicon machines under Docker Desktop included):
 
 ## Usage
 
+<!-- x-release-please-start-version -->
 ```dockerfile
-FROM ghcr.io/qvest-digital/go-mxl-builder:latest AS builder
+FROM ghcr.io/qvest-digital/go-mxl-builder:1.1.0-rc.22 AS builder
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 RUN CGO_ENABLED=1 go build -o /out/app ./cmd/app
 
-FROM ghcr.io/qvest-digital/go-mxl-runtime:latest
+FROM ghcr.io/qvest-digital/go-mxl-runtime:1.1.0-rc.22
 COPY --from=builder /out/app /usr/local/bin/app
 ENTRYPOINT ["/usr/local/bin/app"]
 ```
+<!-- x-release-please-end -->
 
 The runtime image sets `LD_LIBRARY_PATH=/opt/libmxl/lib:/opt/libfabric/lib`,
 so the linked `libmxl.so` / `libmxl-fabrics.so` and the EFA-capable
