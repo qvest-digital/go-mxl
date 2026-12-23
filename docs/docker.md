@@ -27,14 +27,14 @@ automatically (Apple Silicon machines under Docker Desktop included):
 
 <!-- x-release-please-start-version -->
 ```dockerfile
-FROM ghcr.io/qvest-digital/go-mxl-builder:1.1.0-rc.22 AS builder
+FROM ghcr.io/qvest-digital/go-mxl-builder:1.1.0-rc.23 AS builder
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 RUN CGO_ENABLED=1 go build -o /out/app ./cmd/app
 
-FROM ghcr.io/qvest-digital/go-mxl-runtime:1.1.0-rc.22
+FROM ghcr.io/qvest-digital/go-mxl-runtime:1.1.0-rc.23
 COPY --from=builder /out/app /usr/local/bin/app
 ENTRYPOINT ["/usr/local/bin/app"]
 ```

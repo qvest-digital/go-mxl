@@ -126,7 +126,7 @@ graduate. Downstream pins an exact version:
 
 <!-- x-release-please-start-version -->
 ```sh
-go get github.com/qvest-digital/go-mxl@v1.1.0-rc.22
+go get github.com/qvest-digital/go-mxl@v1.1.0-rc.23
 ```
 <!-- x-release-please-end -->
 

@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.1.0-rc.23](https://github.com/qvest-digital/go-mxl/compare/v1.1.0-rc.22...v1.1.0-rc.23) (2026-12-23)
+
+
+### Bug Fixes
+
+* **docker:** ship the Base64.hpp MIT notice ([#139](https://github.com/qvest-digital/go-mxl/issues/139)) ([aa9f1a4](https://github.com/qvest-digital/go-mxl/commit/aa9f1a49eb75de4e747f83ce0e5ec4ca54acacc5))
+
+
+### Dependencies
+
+* **actions:** update oras-project/setup-oras action to v2.0.5 ([#141](https://github.com/qvest-digital/go-mxl/issues/141)) ([33c1629](https://github.com/qvest-digital/go-mxl/commit/33c1629eab9984c9eb1f6cc8231846b58dcf65d3))
+* **docker:** update dependency go to v1.27.5 ([#144](https://github.com/qvest-digital/go-mxl/issues/144)) ([f5ad4ad](https://github.com/qvest-digital/go-mxl/commit/f5ad4ad566055039f1a7e34c4e2136570d25bc12))
+* **docker:** update dependency linux-rdma/rdma-core to v64.1 ([#145](https://github.com/qvest-digital/go-mxl/issues/145)) ([0e4c89a](https://github.com/qvest-digital/go-mxl/commit/0e4c89afa937d934f50fbc0d0b7ba332e946f930))
+* **docker:** update dependency linux-rdma/rdma-core to v66 ([#147](https://github.com/qvest-digital/go-mxl/issues/147)) ([3d3eee5](https://github.com/qvest-digital/go-mxl/commit/3d3eee557bdb41ba2bd4bc033854a6a360e797f7))
+* **docker:** update dependency ofiwg/libfabric to v2.8.0 ([#146](https://github.com/qvest-digital/go-mxl/issues/146)) ([ca02fd5](https://github.com/qvest-digital/go-mxl/commit/ca02fd5aa4338afc1e230443a115ffd5863677ca))
+
+
+### Continuous Integration
+
+* **renovate:** track Go, rdma-core and libfabric in the image ([#143](https://github.com/qvest-digital/go-mxl/issues/143)) ([6e1197a](https://github.com/qvest-digital/go-mxl/commit/6e1197ae82e8da146eeba19349da3e3be5b15cdb))
+
 ## [1.1.0-rc.22](https://github.com/qvest-digital/go-mxl/compare/v1.1.0-rc.21...v1.1.0-rc.22) (2026-12-16)
 
 
