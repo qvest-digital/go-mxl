@@ -12,10 +12,10 @@ route resolution and on the passive side before accept. The default,
 -1, leaves the kernel's choice in place; an out-of-range value is
 ignored with a warning rather than disabling the provider.
 
-Applies to libfabric v2.6.0 (prov/verbs).
+Applies to libfabric v2.8.0 (prov/verbs).
 
 diff --git a/prov/verbs/src/verbs_cm.c b/prov/verbs/src/verbs_cm.c
-index 5f4a7ed..734246d 100644
+index 704775a..bfb9727 100644
 --- a/prov/verbs/src/verbs_cm.c
 +++ b/prov/verbs/src/verbs_cm.c
 @@ -121,6 +121,19 @@ vrb_msg_ep_prepare_cm_data(const void *param, size_t param_size,
@@ -47,10 +47,10 @@ index 5f4a7ed..734246d 100644
  	ret = rdma_accept(_ep->id, &conn_param);
  	vrb_prof_func_end("rdma_accept");
 diff --git a/prov/verbs/src/verbs_eq.c b/prov/verbs/src/verbs_eq.c
-index dd3ef75..20c383e 100644
+index 1aad94f..3eb5984 100644
 --- a/prov/verbs/src/verbs_eq.c
 +++ b/prov/verbs/src/verbs_eq.c
-@@ -902,6 +902,7 @@ vrb_eq_addr_resolved_event(struct vrb_ep *ep)
+@@ -903,6 +903,7 @@ vrb_eq_addr_resolved_event(struct vrb_ep *ep)
  	}
  
  	ep->state = VRB_RESOLVE_ROUTE;
@@ -59,7 +59,7 @@ index dd3ef75..20c383e 100644
  	if (rdma_resolve_route(ep->id, VERBS_RESOLVE_TIMEOUT)) {
  		ep->state = VRB_DISCONNECTED;
 diff --git a/prov/verbs/src/verbs_init.c b/prov/verbs/src/verbs_init.c
-index 4ae7d20..1dd0c2d 100644
+index 8c184dc..56a9eb9 100644
 --- a/prov/verbs/src/verbs_init.c
 +++ b/prov/verbs/src/verbs_init.c
 @@ -51,6 +51,7 @@ struct vrb_gl_data vrb_gl_data = {
@@ -67,11 +67,11 @@ index 4ae7d20..1dd0c2d 100644
  	.def_inline_size	= 256,
  	.min_rnr_timer		= VERBS_DEFAULT_MIN_RNR_TIMER,
 +	.ack_timeout		= -1,
+ 	.retry_count		= 7,
  	.use_odp		= 0,
  	.cqread_bunch_size	= 8,
- 	.iface			= NULL,
-@@ -687,6 +688,17 @@ static int vrb_read_params(void)
- 		VRB_WARN(FI_LOG_CORE, "Invalid value of min_rnr_timer\n");
+@@ -698,6 +699,17 @@ static int vrb_read_params(void)
+ 		VRB_WARN(FI_LOG_CORE, "Invalid value of retry_count\n");
  		return -FI_EINVAL;
  	}
 +	if (vrb_get_param_int("ack_timeout", "Set the local ACK timeout of "
@@ -89,7 +89,7 @@ index 4ae7d20..1dd0c2d 100644
  	if (vrb_get_param_bool("use_odp", "Enable on-demand paging memory "
  			       "registrations, if supported.  This is "
 diff --git a/prov/verbs/src/verbs_ofi.h b/prov/verbs/src/verbs_ofi.h
-index 90b7333..18ea1ff 100644
+index d9b205d..3fa50f3 100644
 --- a/prov/verbs/src/verbs_ofi.h
 +++ b/prov/verbs/src/verbs_ofi.h
 @@ -179,6 +179,8 @@ extern struct dlist_entry vrb_devs;
@@ -106,6 +106,6 @@ index 90b7333..18ea1ff 100644
  	int	def_inline_size;
  	int	min_rnr_timer;
 +	int	ack_timeout;
+ 	int	retry_count;
  	int	cqread_bunch_size;
  	int	use_odp;
- 	char	*iface;
